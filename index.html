@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lush Island — Fly Explorer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <div id="hud">
+    <div class="title">Lush Island</div>
+    <div class="hint">Click to fly · <kbd>WASD</kbd> move · <kbd>Space</kbd>/<kbd>Shift</kbd> up/down · <kbd>Scroll</kbd> speed · <kbd>Esc</kbd> unlock mouse</div>
+    <div id="stats"></div>
+  </div>
+  <div id="lock" class="overlay">
+    <div class="panel">
+      <h1>🌿 Lush Island</h1>
+      <p>A vast tropical wilderness to explore from the sky.</p>
+      <button id="btnStart">Click to Fly</button>
+    </div>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

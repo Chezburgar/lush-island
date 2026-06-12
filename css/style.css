@@ -1,0 +1,106 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0a1218;
+  font-family: 'Outfit', system-ui, sans-serif;
+  color: #eef6f0;
+}
+
+canvas { display: block; }
+
+#hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 18px 22px;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(8, 18, 14, 0.55) 0%, transparent 100%);
+}
+
+#hud .title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+#hud .hint {
+  margin-top: 6px;
+  font-size: 0.82rem;
+  font-weight: 300;
+  opacity: 0.82;
+}
+
+#hud kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 0.75rem;
+}
+
+#stats {
+  position: fixed;
+  bottom: 14px;
+  left: 18px;
+  font-size: 0.72rem;
+  opacity: 0.55;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 10;
+  background: radial-gradient(ellipse at center, rgba(20, 45, 35, 0.92) 0%, rgba(8, 14, 18, 0.98) 100%);
+  transition: opacity 0.35s ease;
+}
+
+.overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.panel {
+  text-align: center;
+  max-width: 420px;
+  padding: 36px 32px;
+}
+
+.panel h1 {
+  font-size: 2.2rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.panel p {
+  font-size: 1rem;
+  opacity: 0.75;
+  line-height: 1.5;
+  margin-bottom: 28px;
+}
+
+#btnStart {
+  pointer-events: auto;
+  cursor: pointer;
+  border: none;
+  border-radius: 999px;
+  padding: 14px 36px;
+  font: 600 1rem/1 'Outfit', sans-serif;
+  color: #0a1812;
+  background: linear-gradient(135deg, #7dffb0 0%, #3ecf7a 100%);
+  box-shadow: 0 8px 32px rgba(62, 207, 122, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+#btnStart:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(62, 207, 122, 0.45);
+}
