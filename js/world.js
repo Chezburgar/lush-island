@@ -216,25 +216,37 @@ function buildLighting(scene) {
   scene.add(fill);
 }
 
-function scatterInstances(scene, count, geo, mat, placeFn) {
-  const mesh = new THREE.InstancedMesh(geo, mat, count);
+function gatherPlacements(count, placeFn, maxTries) {
+  const out = [];
+  const tries = maxTries ?? count * 8;
+  for (let i = 0; i < tries && out.length < count; i++) {
+    const p = placeFn();
+    if (p) out.push(p);
+  }
+  return out;
+}
+
+function scatterFromPlacements(scene, placements, geo, mat) {
+  if (!placements.length) return null;
+  const mesh = new THREE.InstancedMesh(geo, mat, placements.length);
   mesh.castShadow = true;
   mesh.receiveShadow = false;
   const dummy = new THREE.Object3D();
-  let n = 0;
-  for (let tries = 0; tries < count * 8 && n < count; tries++) {
-    const p = placeFn();
-    if (!p) continue;
+  for (let i = 0; i < placements.length; i++) {
+    const p = placements[i];
     dummy.position.set(p.x, p.y, p.z);
     dummy.rotation.set(p.rx || 0, p.ry || 0, p.rz || 0);
     dummy.scale.setScalar(p.s || 1);
     dummy.updateMatrix();
-    mesh.setMatrixAt(n++, dummy.matrix);
+    mesh.setMatrixAt(i, dummy.matrix);
   }
-  mesh.count = n;
   mesh.instanceMatrix.needsUpdate = true;
   scene.add(mesh);
   return mesh;
+}
+
+function scatterInstances(scene, count, geo, mat, placeFn) {
+  return scatterFromPlacements(scene, gatherPlacements(count, placeFn), geo, mat);
 }
 
 function buildVegetation(scene) {
@@ -265,13 +277,16 @@ function buildVegetation(scene) {
       });
   }
 
-  // oak trees — trunk + canopy as two instanced layers
+  // oak trees — shared placements so trunk and canopy align
   const trunkGeo = new THREE.CylinderGeometry(0.35, 0.55, 5.5, 8);
   trunkGeo.translate(0, 2.75, 0);
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3d22, roughness: 0.9 });
   const canopyGeo = new THREE.SphereGeometry(2.8, 10, 8);
   canopyGeo.translate(0, 6.8, 0);
   const canopyMat = new THREE.MeshStandardMaterial({ color: 0x2d6b28, roughness: 0.95 });
+  const canopy2Geo = new THREE.SphereGeometry(1.9, 8, 6);
+  canopy2Geo.translate(0.6, 7.4, 0.4);
+  const canopy2Mat = new THREE.MeshStandardMaterial({ color: 0x3a7a32, roughness: 0.95 });
 
   const treePlace = () => {
     const x = (Math.random() * 2 - 1) * HALF * 0.88;
@@ -281,15 +296,19 @@ function buildVegetation(scene) {
     return { x, y, z, ry: Math.random() * Math.PI * 2, s: 0.85 + Math.random() * 0.7 };
   };
 
-  scatterInstances(scene, 900, trunkGeo, trunkMat, treePlace);
-  scatterInstances(scene, 900, canopyGeo, canopyMat, treePlace);
+  const oakTrees = gatherPlacements(900, treePlace);
+  scatterFromPlacements(scene, oakTrees, trunkGeo, trunkMat);
+  scatterFromPlacements(scene, oakTrees, canopyGeo, canopyMat);
+  scatterFromPlacements(scene, oakTrees, canopy2Geo, canopy2Mat);
 
-  // pines on hills
+  // pines on hills — shared placements for trunk + layered cones
   const pineTrunk = new THREE.CylinderGeometry(0.22, 0.32, 3.2, 7);
   pineTrunk.translate(0, 1.6, 0);
   const pineMat = new THREE.MeshStandardMaterial({ color: 0x4a3020, roughness: 0.92 });
   const pineCone = new THREE.ConeGeometry(1.6, 3.5, 8);
   pineCone.translate(0, 4.2, 0);
+  const pineConeTop = new THREE.ConeGeometry(1.1, 2.8, 8);
+  pineConeTop.translate(0, 6.5, 0);
   const pineLeaf = new THREE.MeshStandardMaterial({ color: 0x1f4a22, roughness: 0.95 });
 
   const pinePlace = () => {
@@ -299,9 +318,10 @@ function buildVegetation(scene) {
     if (y < 12 || y > 48 || slopeAt(x, z) > 0.5) return null;
     return { x, y, z, ry: Math.random() * 6, s: 0.9 + Math.random() * 0.8 };
   };
-  scatterInstances(scene, 450, pineTrunk, pineMat, pinePlace);
-  scatterInstances(scene, 450, pineCone, pineLeaf, pinePlace);
-  scatterInstances(scene, 450, new THREE.ConeGeometry(1.1, 2.8, 8).translate(0, 6.5, 0), pineLeaf, pinePlace);
+  const pineTrees = gatherPlacements(450, pinePlace);
+  scatterFromPlacements(scene, pineTrees, pineTrunk, pineMat);
+  scatterFromPlacements(scene, pineTrees, pineCone, pineLeaf);
+  scatterFromPlacements(scene, pineTrees, pineConeTop, pineLeaf);
 }
 
 function box(scene, w, h, d, x, y, z, color, opts = {}) {
@@ -332,7 +352,6 @@ function buildPOIs(scene) {
   for (const [w, h, d, ox, oz] of [[3, 2.5, 3, 0, 0], [2, 4, 2, 4, 2], [2.5, 1.8, 2.5, -3, 1], [1.5, 3.2, 1.5, 2, -3]]) {
     box(scene, w, h, d, rx + ox, ry, rz + oz, stone, { rough: 0.95 });
   }
-  cyl(scene, 0.6, 5.5, rx + 6, ry, rz - 4, stone);
   box(scene, 4, 0.3, 4, rx, ry + 0.1, rz, 0x6a6a62, { rough: 1 });
 
   // wooden bridge over stream

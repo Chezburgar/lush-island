@@ -4,6 +4,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildWorld, updateWorld, sampleSpawn } from './world.js';
+import { buildBuildings } from './buildings.js';
 import { FlyCamera } from './fly.js';
 
 const lock = document.getElementById('lock');
@@ -22,6 +23,7 @@ document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.4, 2200);
 const world = buildWorld(scene);
+buildBuildings(scene);
 const fly = new FlyCamera(camera, renderer.domElement);
 
 const spawn = sampleSpawn();
